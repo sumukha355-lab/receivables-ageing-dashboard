@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Receivables ageing · Finance lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f5;color:#153550;font:16px/1.5 Arial,sans-serif}main{max-width:1040px;margin:auto;padding:36px 28px}header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{color:#116656;font-weight:bold;font-size:13px;letter-spacing:1.4px;text-transform:uppercase}header span{background:#d5eee6;padding:5px 12px;border-radius:5px}h1{font-size:clamp(28px,4vw,44px);line-height:1.15;letter-spacing:-1.4px;margin:23px 0 8px}p{margin:0;color:#43596c}section{display:grid;grid-template-columns:1fr 1fr 1fr;background:#10334b;color:white;border-radius:13px;margin:24px 0;gap:1px;overflow:hidden}section div{padding:18px 24px;background:#123951}section div:first-child{background:#0a625b}strong{display:block;font-size:clamp(22px,3vw,32px);line-height:1.38}small{font-size:14px}article,aside{background:white;border:1px solid #dae3e6;border-radius:12px;overflow:hidden}nav{padding:16px 22px}button{font:inherit;cursor:pointer;color:#125e58;background:white;border:1px solid #8bb5ac;border-radius:6px;padding:6px 14px}button:hover{background:#eaf6f3}input{accent-color:#006b61;width:clamp(130px,24vw,280px);cursor:pointer;vertical-align:middle}output{display:inline-block;min-width:84px;text-align:right;color:#00665e;font-weight:bold}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 22px;border-top:1px solid #e6edef;white-space:nowrap;font-variant-numeric:tabular-nums}th{font-size:14px;background:#f1f6f7;color:#446078}td:last-child{color:#126559;font-weight:bold}td.flag{color:#a33f14}aside{margin-top:16px;border-left:5px solid #007a70;padding:15px 20px}footer{margin-top:17px;color:#53697b;font-size:14px}label{font-weight:bold}
+@media(max-width:680px){main{padding:20px 14px}section{grid-template-columns:1fr}section div{padding:10px 15px;display:flex;align-items:center;justify-content:space-between}th,td{padding:9px 10px;font-size:14px}nav{padding:14px}input{width:42vw}header{font-size:11px}}
+</style>
+<main><header>Sumukha S Pandith &nbsp; / &nbsp; Finance lab<span>Fictional data</span></header>
+<h1>Receivables ageing</h1><p>Adjust the first receipt to see how a partial payment affects the collection list on 31 March 2026.</p>
+<section id="cards" aria-live="polite"></section>
+<article><nav><label for="control">DEMO-01 receipt</label><div><input id="control" type="range" min="0" max="10000" step="500" value="4000"><output for="control" id="amount"></output></div><button id="reset">Reset</button></nav>
+<div style="overflow:auto"><table><thead id="heading"></thead><tbody id="rows"></tbody></table></div></article>
+<aside id="insight" aria-live="polite"></aside>
+<footer>INR • JavaScript demo of Python ageing rules &nbsp; · &nbsp; Nothing is saved or uploaded.</footer></main>
+<script>
+const el = id => document.getElementById(id);
+const num = n => n.toLocaleString('en-US');
+function calculate(x) {
+
+ const open=10000-x;
+ return {value:num(x),cards:[['Total open · INR',num(open+11000)],['Past due · INR',num(open+7200)],['Not yet due · INR','3,800']],
+ headers:['Invoice','Status','Days past due','Open INR'],
+ rows:[['DEMO-01',x===0?'Overdue':open?'Partially Paid':'Paid',open?'1–30':'—',num(open)],['DEMO-02','Paid','—','0'],['DEMO-03','Overdue','31–60','5,200'],['DEMO-04','Unpaid','Not due','3,800'],['DEMO-05','Overdue','90+','2,000']],
+ note:open?'DEMO-01 is 16 days past due. Its remaining INR '+num(open)+' counts toward overdue balances.':'DEMO-01 is settled. Only DEMO-03 and DEMO-05 remain past due.'};
+}
+function update(){
+ const state=calculate(Number(el('control').value));
+ el('amount').textContent=state.value;
+ el('cards').replaceChildren(...state.cards.map(([label,value])=>{
+  const card=document.createElement('div'), caption=document.createElement('small'), total=document.createElement('strong');
+  caption.textContent=label; total.textContent=value; card.append(caption,total);return card;
+ }));
+ function row(values,type){
+  const line=document.createElement('tr');
+  for (const value of values){const cell=document.createElement(type);cell.textContent=value;
+   if(['Review','Review required','Missing information','Overdue'].includes(value))cell.className='flag';
+   line.append(cell);}
+  return line;
+ }
+ el('heading').replaceChildren(row(state.headers,'th'));
+ el('rows').replaceChildren(...state.rows.map(r=>row(r,'td')));
+ el('insight').textContent=state.note;
+}
+el('control').oninput=update;
+el('reset').onclick=()=>{el('control').value=el('control').defaultValue;update()};
+update();
+</script></html>
